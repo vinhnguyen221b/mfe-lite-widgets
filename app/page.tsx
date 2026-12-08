@@ -27,8 +27,8 @@ export default function Home() {
         </li>
       </ul>
       <p>
-        Only the shell&apos;s origin gets CORS headers, so only the shell can load this project&apos;s JavaScript into
-        its page. See it embedded at{" "}
+        This project&apos;s CORS headers always name the shell&apos;s origin, so only the shell can load its JavaScript
+        into a page. See it embedded at{" "}
         <a href="https://mfe-lite-shell.vercel.app/cross-origin">mfe-lite-shell.vercel.app/cross-origin</a>.
       </p>
       <p className="muted small">Widgets {VERSION}</p>

@@ -41,9 +41,12 @@ sequenceDiagram
 `proxy.ts` (Next.js 16 middleware) wraps `withExposeRemoteComponents` from `remote-components/remote/middleware`:
 
 - It runs for `/components/*` and `/_next/static/*`. The static chunks need CORS too, because the browser fetches them from the shell's page.
-- Only `https://mfe-lite-shell.vercel.app` gets `Access-Control-Allow-Origin`. Without an `origin` option the library allows every origin (`*`). `REMOTE_COMPONENTS_ALLOWED_ORIGINS` (comma-separated) overrides the list.
+- Only `https://mfe-lite-shell.vercel.app` is allowed. Without an `origin` option the library allows every origin (`*`). `REMOTE_COMPONENTS_ALLOWED_ORIGINS` (comma-separated) overrides the list.
 - It answers preflight requests and sets `frame-ancestors 'none'`.
-- It always sends `Vary: Origin`. The library adds `Vary: Origin` only together with its CORS headers. Without it, a chunk first fetched with no `Origin` header (this project's own pages, say) stays in the browser cache without CORS headers. Chunks are immutable, so the shell's later CORS fetch of the same URL reuses that copy and is blocked. This happens whenever the shell and the widgets share a browser cache, as same-site origins do (two ports on `localhost`, or `www.example.com` and `widgets.example.com`).
+- `Access-Control-Allow-Origin` always names the shell. For an origin it does not allow, the library sends no such header, and Vercel then serves static files and prerendered pages with `Access-Control-Allow-Origin: *`, so every site could read the chunks. Naming the shell keeps other sites out: the browser compares the header with its own origin and blocks the read.
+- It always sends `Vary: Origin`. The library adds `Vary: Origin` only together with its CORS headers. Without it, a chunk first fetched with no `Origin` header (this project's own pages, say) stays in the browser cache with headers meant for no one. Chunks are immutable, so the shell's later CORS fetch of the same URL reuses that copy. This happens whenever the shell and the widgets share a browser cache, as same-site origins do (two ports on `localhost`, or `www.example.com` and `widgets.example.com`).
+
+CORS decides which sites' pages may read these files in a browser. It does not hide them: the chunks are public, and anyone can download them with `curl`.
 
 ## Run it locally
 
